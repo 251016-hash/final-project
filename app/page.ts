@@ -1,7 +1,6 @@
-import { Suspense } from "react";
+import React, { Suspense } from "react";
 import { connection } from "next/server";
 import CalendarApp from "./calendar";
-
 function getTodayInJapan() {
   const parts = new Intl.DateTimeFormat("en", {
     timeZone: "Asia/Tokyo",
@@ -14,29 +13,35 @@ function getTodayInJapan() {
   const year = valueOf("year");
   const month = valueOf("month");
   const day = valueOf("day");
-
   if (!year || !month || !day) {
     throw new Error("今日の日付を取得できませんでした。");
   }
-
   return `${year}-${month}-${day}`;
 }
-
 async function CalendarForToday() {
   await connection();
-  return <CalendarApp todayKey={getTodayInJapan()} />;
+  return /*#__PURE__*/ React.createElement(CalendarApp, {
+    todayKey: getTodayInJapan(),
+  });
 }
-
 export default function Home() {
-  return (
-    <Suspense
-      fallback={
-        <main className="app-shell">
-          <p role="status">カレンダーを読み込んでいます...</p>
-        </main>
-      }
-    >
-      <CalendarForToday />
-    </Suspense>
+  return /*#__PURE__*/ React.createElement(
+    Suspense,
+    {
+      fallback: /*#__PURE__*/ React.createElement(
+        "main",
+        {
+          className: "app-shell",
+        },
+        /*#__PURE__*/ React.createElement(
+          "p",
+          {
+            role: "status",
+          },
+          "カレンダーを読み込んでいます...",
+        ),
+      ),
+    },
+    /*#__PURE__*/ React.createElement(CalendarForToday, null),
   );
 }

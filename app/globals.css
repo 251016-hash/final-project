@@ -445,6 +445,20 @@ button {
   line-height: 1;
 }
 
+.calendar-day-holiday .day-number {
+  color: #bf776c;
+}
+
+.day-holiday-label {
+  width: 100%;
+  overflow: hidden;
+  color: #bf776c;
+  font-size: 8px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .calendar-day-today:not(.calendar-day-selected) .day-number {
   width: 22px;
   height: 22px;
@@ -522,6 +536,18 @@ button {
   max-width: 260px;
   font-size: 15px;
   line-height: 1.5;
+}
+
+.selected-holiday {
+  margin: 4px 0 0;
+  color: #bd766b;
+  font-size: 10px;
+}
+
+.holiday-error {
+  margin: -7px 0 14px;
+  color: #a64c38;
+  font-size: 11px;
 }
 
 .day-count {
@@ -949,9 +975,13 @@ a:focus-visible {
   }
 
   .calendar-day {
-    min-height: 61px;
+    min-height: 72px;
     gap: 7px;
     padding: 8px 5px;
+  }
+
+  .day-holiday-label {
+    font-size: 7px;
   }
 
   .day-number {
