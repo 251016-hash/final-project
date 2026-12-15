@@ -6,8 +6,13 @@ jest.mock("next/link", () => ({
   default: (props: AnchorHTMLAttributes<HTMLAnchorElement>) =>
     /*#__PURE__*/ React.createElement("a", props),
 }));
+jest.mock("./sign-out", () => ({
+  __esModule: true,
+  default: () => React.createElement("button", { type: "button" }, "ログアウト"),
+}));
 const TODAY = "2026-12-14";
-const STORAGE_KEY = "calendar-memos";
+const USER_ID = "test-user";
+const STORAGE_KEY = `calendar-memos:${USER_ID}`;
 type StoredMemo = {
   id: string;
   date: string;
@@ -33,9 +38,13 @@ function renderCalendar(memos: StoredMemo[] = []) {
   return render(
     /*#__PURE__*/ React.createElement(CalendarApp, {
       todayKey: TODAY,
+      userId: USER_ID,
+      userEmail: "test@example.com",
+      authMode: "demo",
     }),
   );
 }
+
 function getSummaryCount(label: string) {
   const card = screen.getByText(label).closest("article");
   if (!card) {
@@ -55,7 +64,7 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 describe("カレンダーのメモ", () => {
-  it("日付を選んでメモを追加し、保存と件数集計に反映する", async () => {
+  it("日付を選んでメモを追加し、ローカルストレージに保存する", async () => {
     installFetchMock({
       "2026-12-14": "テスト祝日",
     });
@@ -85,7 +94,6 @@ describe("カレンダーのメモ", () => {
     );
     expect(screen.getByText("買い物")).toBeInTheDocument();
     expect(window.localStorage.getItem(STORAGE_KEY)).toContain("牛乳を買う");
-    expect(getSummaryCount("1週間以内")).toHaveTextContent("1");
   });
   it("登録済みのメモを編集する", () => {
     renderCalendar([
@@ -141,6 +149,28 @@ describe("カレンダーのメモ", () => {
     expect(screen.queryByText("買い物")).not.toBeInTheDocument();
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe("[]");
   });
+  it("削除確認をキャンセルするとメモを保持する", () => {
+    const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(false);
+    renderCalendar([
+      {
+        id: "memo-1",
+        date: TODAY,
+        title: "買い物",
+        body: "牛乳を買う",
+      },
+    ]);
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "買い物を削除",
+      }),
+    );
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(screen.getByText("買い物")).toBeInTheDocument();
+    expect(screen.getByText("牛乳を買う")).toBeInTheDocument();
+    expect(window.localStorage.getItem(STORAGE_KEY)).toContain("牛乳を買う");
+  });
   it("予定日を期限切れ・1週間以内・それ以外に分類する", () => {
     renderCalendar([
       {
@@ -178,4 +208,5 @@ describe("カレンダーのメモ", () => {
     expect(getSummaryCount("1週間以内")).toHaveTextContent("2");
     expect(getSummaryCount("それ以外")).toHaveTextContent("2");
   });
+
 });

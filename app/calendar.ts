@@ -1,5 +1,6 @@
 "use client";
 import React, {
+  useCallback,
   useEffect,
   useMemo,
   useState,
@@ -8,6 +9,7 @@ import React, {
   type FormEvent,
 } from "react";
 import Link from "next/link";
+import SignOutButton from "./sign-out";
 type Memo = {
   id: string;
   date: string;
@@ -19,17 +21,25 @@ const STORAGE_KEY = "calendar-memos";
 const STORAGE_UNAVAILABLE = "__calendar_storage_unavailable__";
 const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
 let hasLoggedStorageReadError = false;
-function subscribeToMemos(onStoreChange: () => void) {
-  window.addEventListener("storage", onStoreChange);
+function subscribeToMemos(
+  storageKey: string,
+  onStoreChange: () => void,
+) {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === storageKey) {
+      onStoreChange();
+    }
+  };
+  window.addEventListener("storage", handleStorage);
   window.addEventListener("calendar-memos-change", onStoreChange);
   return () => {
-    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener("storage", handleStorage);
     window.removeEventListener("calendar-memos-change", onStoreChange);
   };
 }
-function getStoredMemosSnapshot() {
+function getStoredMemosSnapshot(storageKey: string) {
   try {
-    return window.localStorage.getItem(STORAGE_KEY) ?? "[]";
+    return window.localStorage.getItem(storageKey) ?? "[]";
   } catch (error) {
     if (!hasLoggedStorageReadError) {
       console.error("カレンダーのメモを読み込めませんでした。", error);
@@ -162,7 +172,17 @@ function MemoIcon({ type }: { type: "edit" | "delete" }) {
         }),
       );
 }
-export default function CalendarApp({ todayKey }: { todayKey: string }) {
+export default function CalendarApp({
+  todayKey,
+  userId,
+  userEmail,
+  authMode,
+}: {
+  todayKey: string;
+  userId: string;
+  userEmail: string;
+  authMode: "supabase" | "demo";
+}) {
   const [viewMonth, setViewMonth] = useState(() => {
     const [year, month] = todayKey.split("-").map(Number);
     return new Date(year, month - 1, 1);
@@ -174,9 +194,19 @@ export default function CalendarApp({ todayKey }: { todayKey: string }) {
   const [body, setBody] = useState("");
   const [holidays, setHolidays] = useState<HolidayMap>({});
   const [holidayError, setHolidayError] = useState("");
+  const storageKey = `${STORAGE_KEY}:${userId}`;
+  const subscribe = useCallback(
+    (onStoreChange: () => void) =>
+      subscribeToMemos(storageKey, onStoreChange),
+    [storageKey],
+  );
+  const getSnapshot = useCallback(
+    () => getStoredMemosSnapshot(storageKey),
+    [storageKey],
+  );
   const memoSnapshot = useSyncExternalStore(
-    subscribeToMemos,
-    getStoredMemosSnapshot,
+    subscribe,
+    getSnapshot,
     getServerMemosSnapshot,
   );
   const storedMemoState = useMemo(() => {
@@ -295,7 +325,7 @@ export default function CalendarApp({ todayKey }: { todayKey: string }) {
       return false;
     }
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextMemos));
+      window.localStorage.setItem(storageKey, JSON.stringify(nextMemos));
       window.dispatchEvent(new Event("calendar-memos-change"));
       setStorageWriteError("");
       return true;
@@ -378,7 +408,7 @@ export default function CalendarApp({ todayKey }: { todayKey: string }) {
         {
           className: "brand",
           href: "/",
-          "aria-label": "よりみちカレンダー ホーム",
+          "aria-label": "TODOカレンダー ホーム",
         },
         /*#__PURE__*/ React.createElement(
           "span",
@@ -416,14 +446,22 @@ export default function CalendarApp({ todayKey }: { todayKey: string }) {
             }),
           ),
         ),
-        /*#__PURE__*/ React.createElement("span", null, "よりみちカレンダー"),
+        /*#__PURE__*/ React.createElement("span", null, "TODOカレンダー"),
       ),
       /*#__PURE__*/ React.createElement(
-        "span",
+        "div",
         {
-          className: "topbar-note",
+          className: "account-controls",
         },
-        "今日も、自分のペースで。",
+        /*#__PURE__*/ React.createElement(
+          "span",
+          {
+            className: "account-email",
+            title: userEmail,
+          },
+          userEmail,
+        ),
+        /*#__PURE__*/ React.createElement(SignOutButton, { authMode }),
       ),
     ),
     /*#__PURE__*/ React.createElement(
@@ -447,14 +485,7 @@ export default function CalendarApp({ todayKey }: { todayKey: string }) {
           {
             id: "page-title",
           },
-          "予定とメモを、ひと目で。",
-        ),
-        /*#__PURE__*/ React.createElement(
-          "p",
-          {
-            className: "page-description",
-          },
-          "日付をクリックして、忘れたくないことを書き留めましょう。",
+          "TODOカレンダー",
         ),
       ),
       /*#__PURE__*/ React.createElement(
@@ -492,11 +523,6 @@ export default function CalendarApp({ todayKey }: { todayKey: string }) {
           "div",
           null,
           /*#__PURE__*/ React.createElement("h2", null, "予定のチェック"),
-          /*#__PURE__*/ React.createElement(
-            "p",
-            null,
-            "登録したメモを予定日ごとに集計しています",
-          ),
         ),
         /*#__PURE__*/ React.createElement(
           "span",
@@ -1033,22 +1059,6 @@ export default function CalendarApp({ todayKey }: { todayKey: string }) {
             ),
           ),
         ),
-      ),
-    ),
-    /*#__PURE__*/ React.createElement(
-      "footer",
-      {
-        className: "app-footer",
-      },
-      /*#__PURE__*/ React.createElement(
-        "span",
-        null,
-        "小さな予定も、大切な記録。",
-      ),
-      /*#__PURE__*/ React.createElement(
-        "span",
-        null,
-        "このブラウザーに自動保存されます",
       ),
     ),
   );

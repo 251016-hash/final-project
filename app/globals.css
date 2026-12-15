@@ -78,12 +78,6 @@ button {
   height: 25px;
 }
 
-.topbar-note {
-  color: #9898a2;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-
 .page-heading {
   display: flex;
   align-items: flex-end;
@@ -107,12 +101,6 @@ button {
   font-size: clamp(24px, 3vw, 32px);
   font-weight: 750;
   letter-spacing: -0.035em;
-}
-
-.page-description {
-  margin: 10px 0 0;
-  color: #858792;
-  font-size: 13px;
 }
 
 .today-chip {
@@ -798,14 +786,6 @@ button {
   background: #f8f8fa;
 }
 
-.app-footer {
-  display: flex;
-  justify-content: space-between;
-  padding: 20px 2px 0;
-  color: #a4a4ab;
-  font-size: 10px;
-}
-
 button:focus-visible,
 a:focus-visible {
   outline: 3px solid rgb(122 109 217 / 45%);
@@ -858,10 +838,6 @@ a:focus-visible {
     height: 32px;
   }
 
-  .topbar-note {
-    font-size: 10px;
-  }
-
   .page-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -871,12 +847,6 @@ a:focus-visible {
 
   .page-heading h1 {
     font-size: 24px;
-  }
-
-  .page-description {
-    max-width: 320px;
-    font-size: 11px;
-    line-height: 1.7;
   }
 
   .today-chip {
@@ -1030,10 +1000,6 @@ a:focus-visible {
     font-size: 14px;
   }
 
-  .app-footer {
-    gap: 12px;
-    font-size: 9px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1042,5 +1008,198 @@ a:focus-visible {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+.account-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-email {
+  max-width: 220px;
+  overflow: hidden;
+  color: #777585;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-out-button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #e8e6ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #6b6680;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sign-out-button:hover:not(:disabled) {
+  border-color: #d7d2f3;
+  background: #f8f7ff;
+  color: var(--purple-dark);
+}
+
+.sign-out-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.sign-out-error {
+  color: #a64c38;
+  font-size: 10px;
+}
+
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgb(240 239 255 / 75%), transparent 48%),
+    var(--background);
+}
+
+.auth-card {
+  width: min(100%, 410px);
+  padding: 36px;
+  border: 1px solid #eeedf0;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 48px rgb(42 37 64 / 8%);
+}
+
+.auth-brand-mark {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border-radius: 15px;
+  background: var(--purple-light);
+  color: var(--purple);
+}
+
+.auth-brand-mark svg {
+  width: 31px;
+  height: 31px;
+}
+
+.auth-eyebrow {
+  margin: 0 0 7px;
+  color: #9692c5;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+}
+
+.auth-card h1 {
+  margin: 0;
+  color: #292a35;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-form label {
+  margin: 12px 0 6px;
+  color: #676672;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.auth-form input {
+  width: 100%;
+  height: 42px;
+  padding: 0 11px;
+  border: 1px solid #e9e8ed;
+  border-radius: 8px;
+  outline: 0;
+  background: #fff;
+  color: #3c3b46;
+  font-size: 12px;
+}
+
+.auth-form input::placeholder {
+  color: #b6b5bd;
+}
+
+.auth-form input:focus {
+  border-color: #a49ae8;
+  box-shadow: 0 0 0 3px rgb(127 114 218 / 10%);
+}
+
+.auth-form input:disabled {
+  background: #f8f8fa;
+}
+
+.auth-submit {
+  min-height: 42px;
+  margin-top: 20px;
+  border: 1px solid var(--purple);
+  border-radius: 9px;
+  background: var(--purple);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-submit:hover:not(:disabled) {
+  border-color: var(--purple-dark);
+  background: var(--purple-dark);
+}
+
+.auth-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.auth-notice,
+.auth-error {
+  margin: 14px 0 0;
+  padding: 10px 11px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.auth-notice {
+  background: #f7f6fc;
+  color: #716b91;
+}
+
+.auth-error {
+  background: #fff5f2;
+  color: #a64c38;
+}
+
+@media (max-width: 580px) {
+  .account-controls {
+    gap: 6px;
+  }
+
+  .account-email {
+    max-width: 112px;
+    font-size: 9px;
+  }
+
+  .sign-out-button {
+    min-height: 30px;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .auth-card {
+    padding: 27px 22px;
+    border-radius: 15px;
   }
 }

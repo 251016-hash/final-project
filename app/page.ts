@@ -1,6 +1,22 @@
-import React, { Suspense } from "react";
+import React, { Suspense, createElement } from "react";
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
+import {
+  DEMO_SESSION_COOKIE,
+  getDemoAuthConfig,
+  verifyDemoSession,
+} from "../lib/demo-auth";
+import { getSupabaseConfig } from "../lib/supabase/config";
+import { createClient } from "../lib/supabase/server";
 import CalendarApp from "./calendar";
+import LoginPanel from "./login";
+
+export const metadata: Metadata = {
+  title: "TODOカレンダー",
+  description: "ログインして、自分の予定とメモを管理できます。",
+};
+
 function getTodayInJapan() {
   const parts = new Intl.DateTimeFormat("en", {
     timeZone: "Asia/Tokyo",
@@ -18,30 +34,69 @@ function getTodayInJapan() {
   }
   return `${year}-${month}-${day}`;
 }
-async function CalendarForToday() {
+
+async function HomeContent() {
   await connection();
-  return /*#__PURE__*/ React.createElement(CalendarApp, {
+  if (getSupabaseConfig()) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser();
+
+    if (error) {
+      console.error("ログイン状態を確認できませんでした。", error);
+      throw new Error("ログイン状態を確認できませんでした。再読み込みしてください。");
+    }
+
+    if (!user) {
+      return createElement(LoginPanel, { mode: "supabase" });
+    }
+
+    return createElement(CalendarApp, {
+      todayKey: getTodayInJapan(),
+      userId: user.id,
+      userEmail: user.email ?? "",
+      authMode: "supabase",
+    });
+  }
+
+  const demoConfig = getDemoAuthConfig();
+  if (!demoConfig) {
+    return createElement(LoginPanel, { mode: "unavailable" });
+  }
+
+  const cookieStore = await cookies();
+  const session = verifyDemoSession(
+    cookieStore.get(DEMO_SESSION_COOKIE)?.value,
+    demoConfig,
+  );
+  if (!session) {
+    return createElement(LoginPanel, { mode: "demo" });
+  }
+
+  return createElement(CalendarApp, {
     todayKey: getTodayInJapan(),
+    userId: session.userId,
+    userEmail: session.loginId,
+    authMode: "demo",
   });
 }
+
 export default function Home() {
-  return /*#__PURE__*/ React.createElement(
+  return React.createElement(
     Suspense,
     {
-      fallback: /*#__PURE__*/ React.createElement(
+      fallback: createElement(
         "main",
-        {
-          className: "app-shell",
-        },
-        /*#__PURE__*/ React.createElement(
+        { className: "app-shell" },
+        createElement(
           "p",
-          {
-            role: "status",
-          },
+          { role: "status" },
           "カレンダーを読み込んでいます...",
         ),
       ),
     },
-    /*#__PURE__*/ React.createElement(CalendarForToday, null),
+    createElement(HomeContent),
   );
 }

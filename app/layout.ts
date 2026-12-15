@@ -11,7 +11,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 export const metadata: Metadata = {
-  title: "よりみちカレンダー | 予定とメモ",
+  title: "TODOカレンダー",
   description: "カレンダーに予定やメモを書き留めて、期限ごとに確認できます。",
 };
 export default function RootLayout({ children }: LayoutProps<"/">) {
