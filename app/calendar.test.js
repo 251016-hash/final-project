@@ -55,6 +55,7 @@ afterEach(() => {
     jest.restoreAllMocks();
 });
 describe("カレンダーのメモ", () => {
+    // 追加のテスト
     it("日付を選んでメモを追加し、ローカルストレージに保存する", async () => {
         installFetchMock({
             "2026-12-14": "テスト祝日",
@@ -82,6 +83,7 @@ describe("カレンダーのメモ", () => {
         expect(screen.getByText("買い物")).toBeInTheDocument();
         expect(window.localStorage.getItem(STORAGE_KEY)).toContain("牛乳を買う");
     });
+    // 編集のテスト
     it("登録済みのメモを編集する", () => {
         renderCalendar([
             {
@@ -111,6 +113,7 @@ describe("カレンダーのメモ", () => {
         expect(screen.getByText("牛乳とパンを買う")).toBeInTheDocument();
         expect(window.localStorage.getItem(STORAGE_KEY)).toContain("牛乳とパンを買う");
     });
+    // 削除のテスト
     it("確認後にメモを削除する", () => {
         const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
         renderCalendar([
@@ -128,6 +131,7 @@ describe("カレンダーのメモ", () => {
         expect(screen.queryByText("買い物")).not.toBeInTheDocument();
         expect(window.localStorage.getItem(STORAGE_KEY)).toBe("[]");
     });
+    // 削除キャンセルのテスト
     it("削除確認をキャンセルするとメモを保持する", () => {
         const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(false);
         renderCalendar([
@@ -146,6 +150,7 @@ describe("カレンダーのメモ", () => {
         expect(screen.getByText("牛乳を買う")).toBeInTheDocument();
         expect(window.localStorage.getItem(STORAGE_KEY)).toContain("牛乳を買う");
     });
+    // 期限別集計のテスト
     it("予定日を期限切れ・1週間以内・それ以外に分類する", () => {
         renderCalendar([
             {
